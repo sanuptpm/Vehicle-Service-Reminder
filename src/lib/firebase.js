@@ -2,12 +2,14 @@ import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 
-// Settings come from .env (see .env.example)
+// Settings come from .env (see .env.example), or from GitHub secrets in the deploy workflow.
+// Trimmed because a pasted secret can carry a stray newline, which breaks sign-in.
+const env = (value) => (value ?? '').trim()
 const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: env(import.meta.env.VITE_FIREBASE_API_KEY),
+  authDomain: env(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  projectId: env(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  appId: env(import.meta.env.VITE_FIREBASE_APP_ID),
 }
 
 export const firebaseReady = Object.values(config).every(Boolean)
