@@ -54,7 +54,7 @@ function Dashboard({ user }) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ring-1 ring-slate-200">
+            <div className="flex items-center gap-2 rounded-full p-1 ring-1 ring-slate-200 sm:pr-3">
               {user.photoURL ? (
                 <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full" />
               ) : (
@@ -91,8 +91,8 @@ function Dashboard({ user }) {
             {vehicles.length > 0 && (
               <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <StatTile label="Vehicles" value={vehicles.length} icon="🚘" tone="indigo" />
-                <StatTile label="Overdue" value={counts.overdue} icon="⏰" tone="red" />
-                <StatTile label="Due soon" value={counts.soon} icon="📅" tone="amber" />
+                <StatTile label="Overdue" value={counts.overdue} icon="⏰" tone={counts.overdue ? 'red' : 'muted'} />
+                <StatTile label="Due soon" value={counts.soon} icon="📅" tone={counts.soon ? 'amber' : 'muted'} />
                 <StatTile label="All good" value={counts.ok} icon="✅" tone="emerald" />
               </section>
             )}
@@ -139,6 +139,7 @@ const TONES = {
   red: 'bg-red-50 text-red-600',
   amber: 'bg-amber-50 text-amber-600',
   emerald: 'bg-emerald-50 text-emerald-600',
+  muted: 'bg-slate-50 grayscale opacity-60',
 }
 
 function StatTile({ label, value, icon, tone }) {
@@ -146,7 +147,7 @@ function StatTile({ label, value, icon, tone }) {
     <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
       <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl ${TONES[tone]}`}>{icon}</div>
       <div>
-        <div className="text-2xl font-bold tabular-nums tracking-tight text-slate-900">{value}</div>
+        <div className={`text-2xl font-bold tabular-nums tracking-tight ${tone === 'muted' ? 'text-slate-400' : 'text-slate-900'}`}>{value}</div>
         <div className="text-xs font-medium text-slate-500">{label}</div>
       </div>
     </div>
