@@ -1,132 +1,103 @@
-# Vehicle Service Reminder
+# Vehicle Service Reminder — Ionic app
 
-Track service and document renewals for all your vehicles: general service, tyre air pressure,
-pollution (PUC), insurance, wheel alignment and battery. Sign in with Google; your data is stored
-in Firestore and syncs across devices.
+The Ionic + Capacitor version of Vehicle Service Reminder. It runs in the browser and builds as a
+native **Android** and **iOS** app. It uses the same Firebase project and data layout as the web app,
+so the same vehicles show up in both.
 
 ## Features
 
-- Google sign-in; each user sees only their own vehicles
-- Dashboard with summary tiles (vehicles, overdue, due soon, all good)
-- Add cars, bikes, scooters and other vehicles with registration number and odometer
-- For each check, "Done" / "Renewed" records the date, odometer, cost and a note, and fills in the
-  next due date (and next due km for service and alignment) from the usual interval
-- Status per check: **Overdue**, **Due soon** (within 15 days or 500 km), **OK**, **Not set**,
-  with a progress bar showing how far through its interval each check is (by time or km,
-  whichever is further along)
-- "Needs attention" list across all vehicles, most urgent first
-- Optional browser notification when you open the app and something needs attention
-- Quick odometer update from each vehicle card
-- History timeline of everything done per vehicle, with total cost
-- Works offline (Firestore offline cache) and updates live on every device
-- Responsive: works on phones (from 320px wide), tablets and desktop; forms open as bottom
-  sheets on mobile
+- Google sign-in (popup on the web, native Google sign-in on Android/iOS)
+- **Home**: summary tiles and a "Needs attention" list, most urgent first
+- **Vehicles**: list with status per vehicle; swipe left to edit or delete; tap for details
+- **Vehicle detail**: every check with status, progress bar and "Done" / "Renewed"; odometer
+  update; service history with total cost
+- **Phone reminders**: on Android/iOS the app schedules local notifications 15 days before, the
+  day before and on each due date (9 AM), even when the app is closed. Toggle in Settings.
+- Follows the phone's light / dark mode; iOS and Material (Android) styling
+- Works offline (Firestore offline cache) and updates live across devices
 
-Default intervals (editable each time you record a check) are in `src/lib/checks.js`.
+Check rules and default intervals live in `src/lib/checks.js` (shared with the web app).
 
-## Tech stack
+## Run in the browser
 
-- [React 19](https://react.dev) + [Vite](https://vite.dev)
-- [Tailwind CSS v4](https://tailwindcss.com) (theme in `src/index.css`, Inter font from Google Fonts)
-- [Firebase](https://firebase.google.com): Authentication (Google) and Cloud Firestore
+```
+cp .env.example .env      # fill in the VITE_FIREBASE_* values (same as the web app)
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Add `localhost` to Firebase > Authentication > Settings >
+Authorized domains if it isn't there.
+
+## Build the Android / iOS app
+
+Requirements: Android Studio (Android) and/or Xcode (iOS, macOS only).
+
+1. **Add the native platforms** (once):
+   ```
+   npm install @capacitor/android @capacitor/ios
+   npx cap add android
+   npx cap add ios
+   ```
+2. **Set your app ID**: change `appId` in `capacitor.config.json` (e.g. `com.yourname.vsr`)
+   *before* registering the apps in Firebase.
+3. **Register the apps in Firebase** (Project settings > Your apps):
+   - Android: add an Android app with the same package name, add your SHA-1 fingerprint
+     (`cd android && ./gradlew signingReport`), download `google-services.json` to `android/app/`.
+   - iOS: add an iOS app with the same bundle ID, download `GoogleService-Info.plist` and add it
+     to `ios/App/App/` in Xcode. Add the `REVERSED_CLIENT_ID` from that file as a URL scheme
+     (Xcode > App target > Info > URL Types).
+   These files are git-ignored.
+4. **Build and open**:
+   ```
+   npm run android   # builds, syncs and opens Android Studio
+   npm run ios       # builds, syncs and opens Xcode
+   ```
+   Then run on a device or emulator from Android Studio / Xcode.
+
+Native Google sign-in uses
+[`@capacitor-firebase/authentication`](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication);
+see its docs if sign-in fails on a device (usually a missing SHA-1 or URL scheme).
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the dev server at http://localhost:5173 |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-
-## Setup
-
-1. **Create a Firebase project** at https://console.firebase.google.com
-2. **Add a web app**: Project settings > Your apps > Web (`</>`). Copy the config values.
-3. **Turn on Google sign-in**: Build > Authentication > Get started > Sign-in method > Google > Enable.
-4. **Create the database**: Build > Firestore Database > Create database (production mode).
-5. **Set the security rules**: paste `firestore.rules` into Firestore > Rules and publish,
-   or run `npx firebase-tools deploy --only firestore:rules`.
-6. **Configure the app**:
-   ```
-   cp .env.example .env
-   # fill in VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
-   npm install
-   npm run dev
-   ```
-   Open http://localhost:5173 and sign in with Google.
-
-   The values come from the `firebaseConfig` object Firebase shows for your web app
-   (`apiKey`, `authDomain`, `projectId`, `appId`). They are public by design; your data is
-   protected by `firestore.rules`. `.env` is git-ignored.
-
-## Deploy (GitHub Pages)
-
-Every push to `main` builds the app and publishes it with GitHub Actions
-(`.github/workflows/deploy.yml`) to `https://<user>.github.io/<repo>/`.
-
-One-time setup in the GitHub repo:
-
-1. **Settings > Pages > Build and deployment > Source**: choose **GitHub Actions**.
-2. **Settings > Secrets and variables > Actions > New repository secret**: add
-   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and
-   `VITE_FIREBASE_APP_ID` with the same values as your `.env`.
-3. In Firebase, **Authentication > Settings > Authorized domains**: add `<user>.github.io`.
-4. Re-run the workflow (**Actions > Deploy to GitHub Pages > Run workflow**) or push a commit.
-
-## Deploy (Firebase Hosting)
-
-```
-npm run build
-npx firebase-tools login
-npx firebase-tools use --add      # pick your project
-npx firebase-tools deploy --only hosting,firestore:rules
-```
-
-If you host somewhere else, add that domain under Authentication > Settings > Authorized domains.
+| `npm run dev` | Dev server in the browser |
+| `npm run build` | Production web build into `dist/` |
+| `npm run sync` | Build and copy into the native projects (`cap sync`) |
+| `npm run android` / `npm run ios` | Sync and open the native IDE |
 
 ## Project structure
 
 ```
 src/
-  App.jsx                    app shell: setup / login / dashboard, summary tiles
-  index.css                  Tailwind import, theme, background, animations
+  App.jsx                    auth gate, routes and bottom tabs
+  main.jsx                   Ionic CSS and setup
+  theme.css                  colours, light/dark, all custom styles
+  pages/
+    Login.jsx  Home.jsx  Vehicles.jsx  VehicleDetail.jsx  Settings.jsx
   components/
-    Login.jsx                sign-in screen
+    VehicleFormModal.jsx     add / edit vehicle
+    RecordCheckModal.jsx     "Done" / "Renewed" sheet
+    StatusChip.jsx           Overdue / Due soon / OK / Not set
     SetupNeeded.jsx          shown when .env is missing values
-    Attention.jsx            "Needs attention" list + browser notification
-    VehicleCard.jsx          one vehicle: checks, progress bars, odometer, history
-    History.jsx              history timeline for a vehicle
-    VehicleForm.jsx          add / edit vehicle
-    RecordCheckForm.jsx      "Done" / "Renewed" form for a check
-    Modal.jsx                dialog / bottom sheet, shared form and button styles
-    StatusBadge.jsx          Overdue / Due soon / OK / Not set pill
   lib/
-    firebase.js              Firebase init from .env
-    auth.js                  Google sign-in hooks
-    vehicles.js              Firestore reads and writes
-    checks.js                check definitions, intervals, status and progress logic
-    dates.js                 local-date helpers (YYYY-MM-DD)
+    firebase.js              Firebase init (native-safe auth persistence)
+    auth.js                  Google sign-in for web and native
+    data.jsx                 shared live vehicle data for all pages
+    notifications.js         schedules phone reminders
+    vehicles.js              Firestore reads and writes   (same as web app)
+    checks.js  dates.js      check rules and date helpers (same as web app)
+    summary.js               counts per status
 ```
 
 ## Troubleshooting
 
-- **"Firebase is not configured"**: one or more `VITE_FIREBASE_*` values in `.env` are empty.
-  Fill them in and **restart** `npm run dev` (Vite only reads `.env` at startup).
-- **Sign-in popup fails or closes immediately**: check that Google is enabled under
-  Authentication > Sign-in method, and that the domain you are using is listed under
-  Authentication > Settings > Authorized domains (`localhost` is there by default).
-- **"Missing or insufficient permissions"**: the Firestore rules from `firestore.rules`
-  have not been published yet.
-- **Notifications don't appear**: click "Enable alerts" and allow notifications for the site in
-  your browser. They show once per browser session when something is overdue or due soon.
-
-## Data model
-
-```
-users/{uid}/vehicles/{vehicleId}
-  name, regNo, type, odometer, createdAt
-  checks: { service: { lastDate, lastKm, dueDate, dueKm, note }, insurance: {...}, ... }
-
-users/{uid}/vehicles/{vehicleId}/history/{entryId}
-  check, date, km, cost, note, createdAt
-```
+- **"Firebase is not configured"**: fill in `.env` and restart `npm run dev`.
+- **Sign-in popup fails in the browser**: enable Google under Authentication > Sign-in method
+  and add your domain under Authorized domains.
+- **"Missing or insufficient permissions"**: publish the Firestore rules (`firestore.rules` in
+  the web app repo); both apps share them.
+- **No phone notifications**: allow notifications for the app in the phone's settings and make
+  sure "Reminder notifications" is on in Settings. Android 13+ asks for permission on first use.

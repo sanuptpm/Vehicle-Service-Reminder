@@ -1,0 +1,14 @@
+{
+  "appId": "com.example.vehicleservicereminder",
+  "appName": "Vehicle Service Reminder",
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    },
+    "LocalNotifications": {
+      "iconColor": "#4f46e5"
+    }
+  }
+}

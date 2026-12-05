@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vehicle Service Reminder</string>
+    <string name="title_activity_main">Vehicle Service Reminder</string>
+    <string name="package_name">com.example.vehicleservicereminder</string>
+    <string name="custom_url_scheme">com.example.vehicleservicereminder</string>
+</resources>

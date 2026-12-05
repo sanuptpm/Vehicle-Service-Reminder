@@ -4,3 +4,5 @@ dist
 .env.local
 .firebase
 .DS_Store
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
