@@ -59,6 +59,20 @@ Default intervals (editable each time you record a check) are in `src/lib/checks
    (`apiKey`, `authDomain`, `projectId`, `appId`). They are public by design; your data is
    protected by `firestore.rules`. `.env` is git-ignored.
 
+## Deploy (GitHub Pages)
+
+Every push to `main` builds the app and publishes it with GitHub Actions
+(`.github/workflows/deploy.yml`) to `https://<user>.github.io/<repo>/`.
+
+One-time setup in the GitHub repo:
+
+1. **Settings > Pages > Build and deployment > Source**: choose **GitHub Actions**.
+2. **Settings > Secrets and variables > Actions > New repository secret**: add
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and
+   `VITE_FIREBASE_APP_ID` with the same values as your `.env`.
+3. In Firebase, **Authentication > Settings > Authorized domains**: add `<user>.github.io`.
+4. Re-run the workflow (**Actions > Deploy to GitHub Pages > Run workflow**) or push a commit.
+
 ## Deploy (Firebase Hosting)
 
 ```
