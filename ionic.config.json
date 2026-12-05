@@ -1,0 +1,7 @@
+{
+  "name": "vehicle-service-reminder-ionic",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}

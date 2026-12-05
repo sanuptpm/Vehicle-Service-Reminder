@@ -1,9 +1,9 @@
+import { Capacitor } from '@capacitor/core'
 import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { getAuth, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 
-// Settings come from .env (see .env.example), or from GitHub secrets in the deploy workflow.
-// Trimmed because a pasted secret can carry a stray newline, which breaks sign-in.
+// Settings come from .env (see .env.example). Trimmed because a pasted value can carry a stray newline.
 const env = (value) => (value ?? '').trim()
 const config = {
   apiKey: env(import.meta.env.VITE_FIREBASE_API_KEY),
@@ -13,13 +13,14 @@ const config = {
 }
 
 export const firebaseReady = Object.values(config).every(Boolean)
+export const isNative = Capacitor.isNativePlatform()
 
 const app = firebaseReady ? initializeApp(config) : null
 
-export const auth = app ? getAuth(app) : null
+// Inside the native iOS/Android WebView, getAuth() can hang; initializeAuth with IndexedDB works everywhere.
+export const auth = app ? (isNative ? initializeAuth(app, { persistence: indexedDBLocalPersistence }) : getAuth(app)) : null
 
-// Offline cache: the app still opens and shows your vehicles without internet,
-// and changes made offline are sent when you are back online.
+// Offline cache: the app opens and shows your vehicles without internet; changes sync when back online.
 export const db = app
   ? initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
